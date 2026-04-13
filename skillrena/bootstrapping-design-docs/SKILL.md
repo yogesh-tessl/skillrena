@@ -1,224 +1,172 @@
 ---
 name: bootstrapping-design-docs
-description: Creates design document infrastructure including templates, workflows, and a specific design doc skill. Use when setting up design docs for a new project or when the user mentions "bootstrapping-design-docs".
+description: "Creates design document infrastructure — templates, workflows, and a project-specific design doc skill — for a repository. Use when setting up design docs for a new project, bootstrapping an RFC process, creating a technical design template system, or when the user mentions 'bootstrapping-design-docs', 'design document template', 'RFC setup', or 'technical design process'."
 ---
 
-<NOTE>
-Use the $activate-memories skill if you have not already to get an overview of the project before proceeding.
-</NOTE>
-<objective>
-1. If the `design-docs` folder does not already exist, create a repo-local `design-docs/` workspace (templates + active docs + index).
-  - If the `design-docs` folder already exists, stop and ask the user how to proceed.
-2. Create a **project-specific** design doc template. If the user does not specify a specific type of design doc they want to create, we will be creating a general design document template called `base-design-doc.md` for the overall project.
-3. Generate a **project-specific** design-doc skill for authoring design docs with:
-   - explicit specs (interfaces, signatures, types)
-   - mandatory test-data acquisition plan for ETL / HTTP / WebSocket work
-   - enforceable guardrails against common agent failure modes
-   - Example: The user wants to make a design doc skill for the ETL pipeline creations in the project. Then your task would be to create a `$etl-design-doc` skill.
-4. Support repeated runs to create additional templates (variants) without breaking existing docs.
+> Run `$activate-memories` first if you have not already to get project context.
 
-For the rest of this document `{DESIGN_DOC_SKILL_NAME}` will refer to the name of the skill we will make that will later be used to generate design docs for this project. Default: `creating-design-doc`.
-Once you create the base design doc template and skill, you must ask questions to the user to help clarify anything you are unsure of.
-This is a **joint user-agent process**: ask targeted questions when unsure; do not finalize templates without user review.
-</objective>
+## Objective
 
-<outputs>
-Create (idempotent; do not overwrite without preserving history):
+1. Create a `design-docs/` workspace (templates + active docs + index) if it does not exist. If it already exists, ask the user how to proceed.
+2. Create a **project-specific** design doc template (`base-design-doc.md` by default, or a named variant).
+3. Generate a **project-specific** design-doc skill (`{DESIGN_DOC_SKILL_NAME}`, default: `creating-design-doc`) with explicit specs, mandatory test-data plans, and guardrails against agent failure modes.
+4. Support repeated runs for additional template variants without breaking existing docs.
 
-<file_list>
-- `design-docs/README.md` - How design docs are written, reviewed, and used for delegated execution.
-- `design-docs/active/` - Directory for active design documents.
-- `design-docs/agents/` - Directory for agent-executable XML subtasks.
-- `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/SKILL.md` - The generated `${DESIGN_DOC_SKILL_NAME}` skill.
-- `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/README.md` - Lists available templates and when to use them.
-- `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/base.md` - Meta "base" design doc template (guardrails + structure).
-- `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/<variant>.md` - Project-specific templates (e.g., `etl-pipeline.md`, `feature.md`).
-</file_list>
+This is a **joint user-agent process**: ask targeted questions when unsure; do not finalize without user review.
 
-**Note**: Templates are bundled with the skill (not in `design-docs/`) per Agent Skills progressive disclosure pattern.
+## Workflow
 
-<output_format>
-**Design docs are written in markdown** - not XML. Markdown is easier for humans to read/edit and for agents to parse during collaboration. Agent-executable subtasks use XML in a separate file under `design-docs/agents/`.
-</output_format>
+### Step 1: Scan the repo
 
-<agent_name_resolution>
-Replace `{AGENT_NAME}` with the agent's config directory:
-- `.aider/` - Aider
-- `.claude/` - Claude Code
-- `.codex/` - OpenAI Codex CLI
-- `.copilot/` - GitHub Copilot
-- `.cursor/` - Cursor
+Run `$activating-memories` if not already done, then scan for:
+- Languages, frameworks, build files
+- CI entrypoints and test commands
+- DB/migrations tooling
+- Style rules and existing conventions
 
-If the repo has an existing agent config directory, use it. If multiple exist, prefer the current agent's. If none exist, create one.
-</agent_name_resolution>
-</outputs>
+### Step 2: Ask targeted questions
 
-<preconditions>
-Before asking questions, scan the repo to ground defaults:
-If you have not already, run the $activating-memories skill to get an overview of the project.
-<scan_targets>
-1. **Languages/frameworks/build files**
-2. **CI entrypoints**
-3. **Project Specific Utility modules**
-4. **DB/migrations**
-5. **Style rules**
-</scan_targets>
-</preconditions>
+Follow the protocol in [references/questioning-protocol.md](references/questioning-protocol.md). Ask only what the scan cannot answer. Max 10 questions, each tagged `[blocking]`, `[important]`, or `[optional]`.
 
-<generation_steps>
-1. **Create folder structure** (if missing):
-   - `design-docs/`
-   - `design-docs/active/`
-   - `design-docs/agents/`
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/`
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/`
+### Step 3: Resolve agent config directory
 
-2. **Write design doc skill and bundled templates**:
-   - `design-docs/README.md` (workflow + approvals)
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/SKILL.md` (the skill)
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/README.md` (template index)
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/base.md` (meta template with guardrails)
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/skill.md` (skill creation template)
-   - `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/feature.md` (feature template)
-3. **Run Adaptive Questioning Protocol**:
-   - Produce "Detected Defaults Summary"
-   - Ask triggered questions
-   - Stop for answers before proceeding
+Use the existing agent config directory, or create one:
 
-4. **Idempotency**:
-   - Never overwrite existing templates without timestamped backup
-   - Add new variants to `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/README.md`
-</generation_steps>
+| Agent | Directory |
+|---|---|
+| Claude Code | `.claude/` |
+| Cursor | `.cursor/` |
+| Aider | `.aider/` |
+| Codex | `.codex/` |
+| Copilot | `.copilot/` |
 
+### Step 4: Create folder structure and files
 
-<questioning_protocol>
-Ask only questions that materially influence template contents.
+```bash
+mkdir -p design-docs/active design-docs/agents
+mkdir -p .{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates
+```
 
-<question_tags>
-Every question must be tagged:
-- `[blocking]` - must be answered to generate correct template or enforce safety
-- `[important]` - significantly improves template quality / reduces future rework
-- `[optional]` - preference-level; safe defaults exist
-</question_tags>
+Create these files (never overwrite without timestamped backup):
 
-<question_budget>
-- Max 10 questions total.
-- Each question includes a one-line "why" tying to a template section, guardrail, or convention.
-</question_budget>
+| File | Purpose |
+|---|---|
+| `design-docs/README.md` | How design docs are written, reviewed, and used |
+| `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/SKILL.md` | The generated design-doc skill |
+| `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/README.md` | Template index |
+| `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/base.md` | Base template with guardrails |
+| `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/<variant>.md` | Project-specific variants |
 
-<triggered_questions>
-Ask only what applies based on scan:
-- Migrations tooling detected -> ask DB reset/backfill/rollback/testing policy
-- HTTP/WS dependencies detected -> ask record/replay + fixture storage constraints
-- Monorepo structure detected -> ask where templates live and how commands differ
-- No tests/CI detected -> ask what canonical verification commands should be
-</triggered_questions>
+Templates are bundled with the skill (not in `design-docs/`) per progressive disclosure.
 
-<template_delta_preview>
-Before writing files, show:
-- Which variants will be created
-- Repo-specific defaults that will be baked in
-- Any tightened guardrails derived from project norms
-- Any unresolved `[blocking]` items
+### Step 5: Show Template Delta Preview
 
-Stop and ask for `[blocking]` answers before proceeding.
-</template_delta_preview>
-</questioning_protocol>
+Before writing, show the user which variants, defaults, and guardrails will be applied. Resolve all `[blocking]` items first.
 
-<common_questions>
-Ask only what you cannot infer from the scan:
-<question_examples>
-1. `[blocking]` **Template variants desired**
-   - "Which templates do you want generated? (e.g., `feature`, `etl_http_ws`, `db_migration`, `refactor`)"
-   - Why: determines templates bundled with skill.
+### Step 6: Write files and confirm
 
-2. `[blocking]` **Test integrity policy**
-   - "What is your rule on mocks? (only mock boundaries; prefer record/replay; never mock core transforms)"
-   - Why: populates guardrails + testing strategy.
+Write all files. Confirm the user can see diffs and is satisfied.
 
-3. `[blocking]` **Data capture constraints**
-   - "Can we store captured payloads under `tests/fixtures/`? Any size/licensing/PII constraints?"
-   - Why: populates test-data acquisition plan.
+## Base Template Structure
 
-4. `[blocking]` **Destructive actions boundary**
-   - "What DB reset patterns are allowed in tests? (transactions/temp schema/containers). Forbidden actions?"
-   - Why: prevents unsafe "delete DB to pass tests" behavior.
-
-5. `[important]` **Type discipline**
-   - "For Python projects, what is your stance on Optional/None? (forbid unless justified; require invalid states unrepresentable)"
-   - Why: shapes interface-contract requirements.
-
-6. `[important]` **Review workflow**
-   - "Stop at Template Delta Preview for approval, or write files and you review diffs?"
-   - Why: controls collaboration checkpoint.
-</question_examples>
-</common_questions>
-
-<base_template_sections>
-The base template MUST include these sections (in order):
+The `base.md` template must include these sections:
 
 1. Identity and lifecycle
 2. Context
 3. Problem
 4. Goals / Non-goals
 5. Requirements (FRs / NFRs)
-6. Constraints and invariants (include DB + test integrity)
-7. Proposed design (architecture, contracts, schemas, idempotency/retries)
-8. Project common utilities that will be used.
-9. Project common utilities that will be created.
-10. Interface contracts (explicit signatures; Optional/None justification required)
-11. Alternatives considered (>=2)
-12. Test data acquisition plan (mandatory for external I/O / ETL)
-13. Testing and verification strategy (commands + CI gates + test integrity rules)
-14. Rollout / migration / ops (flags, backfills, observability, runbook)
-15. Open questions / follow-ups
-16. **Subtasks** (human-readable checklist for review)
+6. Constraints and invariants (DB + test integrity)
+7. Proposed design (architecture, contracts, schemas, idempotency)
+8. Common utilities to use / to create
+9. Interface contracts (explicit signatures; Optional/None requires justification)
+10. Alternatives considered (>=2 plus "do nothing")
+11. Test data acquisition plan (mandatory for external I/O / ETL)
+12. Testing and verification strategy (commands + CI gates)
+13. Rollout / migration / ops
+14. Open questions
+15. Subtasks
 
-**Subtasks Section Format**:
+**Example `base.md` skeleton:**
+
 ```markdown
+# {DESIGN_DOC_TITLE}
+
+**Status**: Draft | In Review | Approved | Implemented
+**Author**: {AUTHOR}
+**Date**: {DATE}
+
+## Context
+<!-- What exists today and why this doc is needed -->
+
+## Problem
+<!-- Specific problem statement -->
+
+## Goals / Non-goals
+- **Goal**: ...
+- **Non-goal**: ...
+
+## Requirements
+### Functional
+- FR-1: ...
+
+### Non-functional
+- NFR-1: ...
+
+## Proposed Design
+<!-- Architecture diagram, contracts, schemas -->
+
+## Interface Contracts
+<!-- Explicit signatures. Optional/None requires justification. -->
+
+## Alternatives Considered
+| Option | Pros | Cons | Decision |
+|--------|------|------|----------|
+| Do nothing | ... | ... | ... |
+| Option A | ... | ... | ... |
+
+## Test Data Acquisition Plan
+<!-- Mandatory for external I/O / ETL work -->
+
+## Testing Strategy
+<!-- Commands, CI gates, test integrity rules -->
+
 ## Subtasks
 
-### T1: [Task Title]
+### T1: {Task Title}
 - **Summary**: One sentence objective
-- **Scope**: What's in / what's out
+- **Scope**: What's in / out
 - **Acceptance**: Binary pass/fail criteria
-- **Status**: [ ] Not started / [~] In progress / [x] Complete
-
-### T2: [Task Title]
-...
+- **Status**: [ ] Not started
 ```
-</base_template_sections>
 
-<guardrails>
-Include verbatim in the design doc skill you create under "Engineering Guardrails for Agent Execution":
+## Engineering Guardrails
 
-- **Reuse-first rule** (anti-duplication): search existing utilities; record decision per task.
-- **No destructive shortcuts**: never delete dev/prod data to pass tests; destructive actions require confirmation.
-- **Test integrity** (anti-mock-cheating): mock boundaries only; prefer record/replay; do not change tests without spec change approval.
-- **Signature discipline** (anti-vagueness): explicit types/invariants; Optional/None requires justification and handling strategy.
-- **Alternatives requirement**: evaluate >=2 alternatives + "do nothing".
-- **Uncertainty protocol**: ask `[blocking]` questions when unsure; do not proceed.
-</guardrails>
+Include these verbatim in the generated design-doc skill:
 
+- **Reuse-first**: Search existing utilities before creating new ones; record the decision per task.
+- **No destructive shortcuts**: Never delete dev/prod data to pass tests; destructive actions require confirmation.
+- **Test integrity**: Mock boundaries only; prefer record/replay; never change tests without spec change approval.
+- **Signature discipline**: Explicit types/invariants; Optional/None requires justification and handling strategy.
+- **Alternatives requirement**: Evaluate >=2 alternatives + "do nothing".
+- **Uncertainty protocol**: Ask `[blocking]` questions when unsure; do not proceed.
 
-<completion_criteria>
-- `design-docs/` exists with README + `active/` + `agents/` subdirectories
-- name of ${DESIGN_DOC_SKILL_NAME} confirmed with user.
-- `${DESIGN_DOC_SKILL_NAME}` skill exists at `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/`
-- Templates bundled at `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/templates/`
-- `base.md` includes guardrails and human-readable subtasks section format
-- At least one project-specific template variant exists with repo-specific test commands
-- Skill workflow: human-readable subtasks in main doc -> user approval -> XML in `design-docs/agents/`
-</completion_criteria>
+## Output Format
 
-<decision_points>
-- No existing config directory -> create one for current agent
-- Multiple templates requested -> generate each as separate variant file
-- User wants immediate write vs preview -> honor preference from question 6
-</decision_points>
+Design docs are written in **markdown** (human-readable). Agent-executable subtasks use XML in `design-docs/agents/`.
 
-<failure_modes>
-- Scan finds nothing -> ask user for stack/commands explicitly
-- Conflicting conventions -> note in template as "resolve before use"
-- Overwriting existing templates -> create backup with timestamp first
-</failure_modes>
+## Completion Checklist
+
+- [ ] `design-docs/` exists with README, `active/`, and `agents/`
+- [ ] `{DESIGN_DOC_SKILL_NAME}` name confirmed with user
+- [ ] Skill exists at `.{AGENT_NAME}/skills/{DESIGN_DOC_SKILL_NAME}/SKILL.md`
+- [ ] `base.md` includes guardrails and subtask format
+- [ ] At least one project-specific variant with repo-specific test commands
+- [ ] Workflow: subtasks in main doc -> user approval -> XML in `agents/`
+
+## Edge Cases
+
+- **No config directory found**: Create one for the current agent.
+- **Scan finds nothing**: Ask user for stack/commands explicitly.
+- **Conflicting conventions**: Note in template as "resolve before use".
+- **Overwriting existing templates**: Create timestamped backup first.

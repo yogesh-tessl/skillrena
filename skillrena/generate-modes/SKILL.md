@@ -1,6 +1,6 @@
 ---
 name: generate-modes
-description: Generates three project-specific behavioral mode skills (planner, debugger, qa-tester) from project memories and bundled templates, and makes them selectable via switching-modes. Use when creating project-local agent modes for a repository.
+description: "Generates three project-specific behavioral mode skills (planner, debugger, qa-tester) from project memories and bundled templates, and makes them selectable via switching-modes. Use when creating project-local agent modes, setting up agent modes, configuring project workflows, or creating behavioral profiles for a repository."
 ---
 
 # Generate modes
@@ -74,11 +74,9 @@ For concrete “golden” examples of what the generated mode `SKILL.md` files s
 
 ## Required structure of each generated mode skill
 
-Each mode skill must be a valid Agent Skill.
+Each mode skill must be a valid Agent Skill with frontmatter and body.
 
-### Frontmatter
-
-Example for planner:
+**Frontmatter** example (planner):
 
 ```yaml
 ---
@@ -87,17 +85,7 @@ description: Behavioral mode for planning and design work in {slug}. Use when sc
 ---
 ```
 
-### Body
-
-Include these sections (in any order):
-
-* **When to use** (triggers)
-* **Operating loop** (the step-by-step behavior)
-* **Question protocol** (how to ask questions; allow questions in all modes)
-* **Output discipline** (acceptance criteria + local verification; test-change guardrail)
-* **Project context pointers** (links to memories)
-
-Keep the body concise. If the mode needs lengthy reference material, create `references/` files and link them.
+**Body** — include these sections (any order): *When to use*, *Operating loop*, *Question protocol*, *Output discipline*, *Project context pointers*. Keep concise; move lengthy reference material to `references/` files.
 
 ## Adaptation rules
 
